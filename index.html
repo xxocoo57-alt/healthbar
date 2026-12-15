@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthBar Game</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"
+    />
+
+    <style>
+      body {
+        min-height: 100vh;
+        background: #10131b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: Arial, sans-serif;
+        color: white;
+      }
+
+      .game-card {
+        width: 100%;
+        max-width: 480px;
+        padding: 35px;
+        border-radius: 20px;
+        background: #1b2030;
+        border: 1px solid #30394d;
+        box-shadow: 0 15px 50px #0008;
+      }
+
+      .game-title {
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 8px;
+      }
+
+      .subtitle-text {
+        color: #929db2;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .input {
+        background: #101521;
+        border-color: #39445b;
+        color: white;
+        border-radius: 10px;
+      }
+
+      .input::placeholder {
+        color: #778198;
+      }
+
+      .input:focus {
+        border-color: #8b75ff;
+        box-shadow: 0 0 0 2px #8b75ff33;
+      }
+
+      .button {
+        border-radius: 10px;
+        font-weight: bold;
+        transition: 0.2s;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+      }
+
+      .start-button {
+        background: #8b75ff;
+        color: white;
+        border: none;
+      }
+
+      .start-button:hover {
+        background: #725be8;
+        color: white;
+      }
+
+      .player-name {
+        color: white;
+        font-size: 23px;
+        font-weight: bold;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      .health-info {
+        display: flex;
+        justify-content: space-between;
+        color: #aab3c5;
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      .progress {
+        height: 16px;
+        border-radius: 20px;
+        background: #30394d;
+        overflow: hidden;
+      }
+
+      .progress::-webkit-progress-bar {
+        background: #30394d;
+        border-radius: 20px;
+      }
+
+      .progress::-webkit-progress-value {
+        border-radius: 20px;
+        transition: width 0.3s;
+      }
+
+      .progress::-moz-progress-bar {
+        border-radius: 20px;
+        transition: width 0.3s;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+      }
+
+      .action-buttons button {
+        flex: 1;
+        height: 48px;
+      }
+
+      .attack-button {
+        background: #ff5263;
+        color: white;
+        border: none;
+      }
+
+      .heal-button {
+        background: #22c98b;
+        color: #071b15;
+        border: none;
+      }
+
+      .restart-button {
+        width: 100%;
+        margin-top: 12px;
+        background: #30394d;
+        color: white;
+        border: none;
+      }
+
+      .status {
+        text-align: center;
+        color: #929db2;
+        margin-top: 22px;
+        font-size: 14px;
+      }
+
+      .game-over {
+        color: #ff5263;
+        font-weight: bold;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="game-card">
+      <h1 class="game-title">⚔️ HEALTH BAR</h1>
+      <p class="subtitle-text">Manage your character's health!</p>
+
+      <!-- NAME INPUT -->
+      <div id="nameBox">
+        <label class="label has-text-white"> Enter your character name </label>
+
+        <div class="field has-addons">
+          <div class="control is-expanded">
+            <input
+              id="input"
+              class="input"
+              type="text"
+              placeholder="Your name..."
+            />
+          </div>
+
+          <div class="control">
+            <button class="button start-button" onclick="start()">Start</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEALTH BAR -->
+      <div id="healthBar" class="hidden">
+        <div id="nameTarget" class="player-name"></div>
+
+        <div class="health-info">
+          <span>❤️ HEALTH</span>
+          <span id="percentage">100 / 100</span>
+        </div>
+
+        <progress
+          id="health"
+          class="progress is-success"
+          value="100"
+          max="100"
+        ></progress>
+
+        <div class="action-buttons">
+          <button class="button attack-button" onclick="attack()">
+            ⚔️ Attack -10
+          </button>
+
+          <button class="button heal-button" onclick="heal()">
+            💚 Heal +10
+          </button>
+        </div>
+
+        <button class="button restart-button" onclick="restart()">
+          ↻ Restart Game
+        </button>
+
+        <p id="status" class="status">You are ready to fight!</p>
+      </div>
+    </div>
+
+    <script>
+      let currentHealth = 100;
+
+      function start() {
+        const name = document.getElementById("input").value.trim();
+
+        if (!name) {
+          alert("Please enter your name!");
+          return;
+        }
+
+        document.getElementById("nameBox").classList.add("hidden");
+        document.getElementById("healthBar").classList.remove("hidden");
+
+        document.getElementById("nameTarget").textContent = "👤 " + name;
+
+        updateHealth();
+      }
+
+      function attack() {
+        if (currentHealth <= 0) return;
+
+        currentHealth = Math.max(0, currentHealth - 10);
+
+        updateHealth();
+
+        if (currentHealth === 0) {
+          document.getElementById("status").textContent =
+            "💀 GAME OVER! You lost!";
+          document.getElementById("status").classList.add("game-over");
+        } else {
+          document.getElementById("status").textContent =
+            "⚔️ You took 10 damage!";
+        }
+      }
+
+      function heal() {
+        if (currentHealth <= 0 || currentHealth >= 100) return;
+
+        currentHealth = Math.min(100, currentHealth + 10);
+
+        updateHealth();
+
+        document.getElementById("status").textContent =
+          "💚 You recovered 10 HP!";
+      }
+
+      function updateHealth() {
+        const health = document.getElementById("health");
+        const percentage = document.getElementById("percentage");
+
+        health.value = currentHealth;
+        percentage.textContent = currentHealth + " / 100";
+
+        if (currentHealth > 70) {
+          health.className = "progress is-success";
+        } else if (currentHealth > 30) {
+          health.className = "progress is-warning";
+        } else {
+          health.className = "progress is-danger";
+        }
+      }
+
+      function restart() {
+        currentHealth = 100;
+
+        updateHealth();
+
+        document.getElementById("status").textContent =
+          "You are ready to fight!";
+
+        document.getElementById("status").classList.remove("game-over");
+      }
+    </script>
+  </body>
+</html>
